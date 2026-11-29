@@ -103,7 +103,7 @@ export class AudioManager implements AudioApi {
       this.ambientEl?.pause();
     } else {
       void this.ctx.resume?.().catch(() => {});
-      if (this.currentMusicId && this.shouldPlayMusic()) {
+      if (this.currentMusicId && this.shouldPlayMusic() && !this.musicEl?.ended) {
         void this.musicEl?.play?.().catch(() => {});
       }
       if (this.currentAmbientId && this.prefs.musicOn) {
@@ -262,7 +262,7 @@ export class AudioManager implements AudioApi {
       this.prefs.hijaiyyahNatureOnly && scene.music === 'world-hijaiyyah' ? null : scene.music;
 
     if (targetMusic !== this.currentMusicId) {
-      this.musicEl?.pause();
+      this.stopLoop(this.musicEl);
       this.musicEl = null;
       this.currentMusicId = targetMusic;
       if (targetMusic && this.ensureGraph() && this.ctx && this.musicGain) {
@@ -274,7 +274,7 @@ export class AudioManager implements AudioApi {
     }
 
     if (scene.ambient !== this.currentAmbientId) {
-      this.ambientEl?.pause();
+      this.stopLoop(this.ambientEl);
       this.ambientEl = null;
       this.currentAmbientId = scene.ambient;
       if (scene.ambient && this.ensureGraph() && this.ctx && this.ambientGain) {
@@ -286,6 +286,15 @@ export class AudioManager implements AudioApi {
     }
 
     this.syncGains();
+  }
+
+  /** Pause AND release the element so a pending play() can never keep an old loop audible. */
+  private stopLoop(el: HTMLAudioElement | null): void {
+    if (!el) return;
+    el.pause();
+    el.removeAttribute?.('src');
+    el.src = '';
+    el.load?.();
   }
 
   private startMediaLoop(url: string, targetGain: GainNode, loop: boolean): HTMLAudioElement | null {
@@ -455,8 +464,10 @@ export class AudioManager implements AudioApi {
   dispose(): void {
     this.disposed = true;
     this.stopSpeech();
-    this.musicEl?.pause();
-    this.ambientEl?.pause();
+    this.stopLoop(this.musicEl);
+    this.stopLoop(this.ambientEl);
+    this.musicEl = null;
+    this.ambientEl = null;
     for (const item of this.activeSfx) {
       try {
         item.source.stop();

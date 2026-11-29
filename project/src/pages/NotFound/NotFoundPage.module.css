@@ -1,0 +1,37 @@
+.page {
+  flex: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5) var(--space-4);
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 480px);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--side-white);
+  text-align: center;
+  color: var(--navy-900);
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(48px, 12vmin, 80px);
+  line-height: 1;
+  color: var(--pink-500);
+}
+
+.message {
+  margin: 0;
+  color: var(--ink-500);
+}

@@ -1,20 +1,24 @@
 import type { HijaiyyahId } from '@/content/hijaiyyah';
 import type { Glyph } from './types';
 
+const bowl = {
+  points: [[85, 45], [86, 53], [83, 62], [76, 68], [65, 70], [50, 70], [34, 70], [24, 68], [17, 62], [14, 54], [15, 48]],
+} as const;
+
 // Right-to-left isolated forms; dots (nuqthah) are dot: true strokes last, right-to-left.
 export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   alif: { id: 'alif', strokes: [{ points: [[52, 16], [52, 84]] }] },
   ba: {
     id: 'ba',
     strokes: [
-      { points: [[86, 46], [84, 58], [76, 64], [50, 66], [24, 64], [16, 58], [14, 48]] },
-      { points: [[50, 80]], dot: true },
+      bowl,
+      { points: [[50, 86]], dot: true },
     ],
   },
   ta: {
     id: 'ta',
     strokes: [
-      { points: [[86, 48], [82, 62], [50, 66], [18, 62], [14, 48]] },
+      bowl,
       { points: [[58, 34]], dot: true },
       { points: [[42, 34]], dot: true },
     ],
@@ -22,7 +26,7 @@ export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   tsa: {
     id: 'tsa',
     strokes: [
-      { points: [[86, 50], [82, 64], [50, 68], [18, 64], [14, 50]] },
+      bowl,
       { points: [[60, 36]], dot: true },
       { points: [[40, 36]], dot: true },
       { points: [[50, 22]], dot: true },
@@ -129,16 +133,22 @@ export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   fa: {
     id: 'fa',
     strokes: [
-      { points: [[74, 44], [64, 34], [58, 46], [72, 52], [78, 62], [54, 68], [24, 66], [16, 56]] },
-      { points: [[68, 22]], dot: true },
+      {
+        curve: true,
+        points: [[68, 55], [62, 50], [63, 41], [70, 36], [77, 40], [77, 49], [72, 55], [62, 60], [46, 62], [30, 61], [20, 56], [17, 47]],
+      },
+      { points: [[70, 24]], dot: true },
     ],
   },
   qaf: {
     id: 'qaf',
     strokes: [
-      { points: [[72, 44], [60, 34], [54, 46], [70, 52], [72, 70], [54, 84], [30, 82], [22, 64]] },
-      { points: [[70, 20]], dot: true },
-      { points: [[54, 20]], dot: true },
+      {
+        curve: true,
+        points: [[60, 50], [53, 44], [54, 35], [62, 30], [70, 34], [71, 43], [67, 50], [71, 60], [69, 72], [59, 82], [44, 86], [30, 82], [22, 71], [23, 59]],
+      },
+      { points: [[68, 18]], dot: true },
+      { points: [[55, 18]], dot: true },
     ],
   },
   kaf: {
@@ -155,34 +165,49 @@ export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   mim: {
     id: 'mim',
     strokes: [
-      { points: [[68, 36], [54, 28], [46, 40], [64, 46], [34, 48], [30, 68], [30, 86]] },
+      {
+        curve: true,
+        points: [[60, 50], [52, 46], [52, 37], [59, 31], [67, 35], [68, 44], [61, 51], [50, 55], [42, 63], [40, 75], [40, 88]],
+      },
     ],
   },
   nun: {
     id: 'nun',
     strokes: [
-      { points: [[76, 44], [74, 68], [52, 82], [28, 76], [22, 54]] },
-      { points: [[50, 40]], dot: true },
+      {
+        curve: true,
+        points: [[76, 46], [77, 58], [72, 70], [61, 79], [46, 82], [32, 77], [23, 67], [22, 55]],
+      },
+      { points: [[50, 42]], dot: true },
     ],
   },
   waw: {
     id: 'waw',
     strokes: [
-      { points: [[66, 34], [52, 26], [44, 40], [64, 48], [64, 66], [48, 82], [28, 84]] },
+      {
+        curve: true,
+        points: [[57, 48], [50, 42], [51, 33], [58, 28], [66, 32], [67, 41], [63, 48], [65, 58], [61, 70], [51, 79], [38, 84], [26, 84]],
+      },
     ],
   },
   haa: {
     id: 'haa',
     strokes: [
-      { points: [[50, 26], [68, 42], [68, 68], [50, 78], [32, 68], [32, 42], [50, 26]] },
+      {
+        curve: true,
+        points: [[50, 26], [62, 30], [69, 42], [69, 58], [62, 72], [50, 77], [38, 72], [31, 58], [31, 42], [38, 30], [50, 26]],
+      },
     ],
   },
   ya: {
     id: 'ya',
     strokes: [
-      { points: [[70, 32], [54, 28], [48, 42], [68, 52], [64, 72], [42, 82], [22, 74], [20, 56]] },
-      { points: [[56, 88]], dot: true },
-      { points: [[40, 88]], dot: true },
+      {
+        curve: true,
+        points: [[68, 30], [58, 29], [51, 35], [54, 43], [65, 49], [71, 58], [66, 69], [52, 77], [35, 78], [23, 71], [20, 60]],
+      },
+      { points: [[54, 89]], dot: true },
+      { points: [[40, 89]], dot: true },
     ],
   },
 };

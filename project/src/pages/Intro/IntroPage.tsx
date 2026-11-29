@@ -11,6 +11,7 @@ import { PlaceChooser, type PlayPlace } from '@/components/Roster/PlaceChooser'
 import { PlayerSlots } from '@/components/Roster/PlayerSlots'
 import { Scene } from '@/components/Scene/Scene'
 import { TopNav } from '@/components/TopNav/TopNav'
+import { WritingInstructions } from '@/components/WritingInstructions/WritingInstructions'
 import { DUR, EASE_OUT_SOFT } from '@/design/motion'
 import { useCalmMotion } from '@/design/useCalmMotion'
 import { canPlayOnline, CATALOG, resolveLocalMode } from '@/games/catalog'
@@ -278,6 +279,9 @@ export function IntroPage() {
                 </button>
               </div>
               <p className={styles.tagline}>{t(`game.${validId}.tagline`)}</p>
+              {(validId === 'menulis-huruf' || validId === 'tebalkan-hijaiyyah') && (
+                <WritingInstructions hijaiyah={validId === 'tebalkan-hijaiyyah'} />
+              )}
             </div>
           </m.div>
 

@@ -1,5 +1,6 @@
-import type { Glyph, GlyphPoint } from '@/content/glyphs/types';
+import type { Glyph } from '@/content/glyphs/types';
 import type { DifficultyId } from '@/lib/session/session';
+import { smoothPolyline } from './smooth';
 
 export interface Point {
   readonly x: number;
@@ -33,7 +34,9 @@ export const INITIAL_TRACE_STATE: TraceState = {
 };
 
 export const START_RADIUS_FACTOR = 2.5;
-export const LOOKAHEAD_SAMPLES = 15;
+export const SAMPLE_STEP = 1;
+// Same ~30-unit reach as the old 15 samples at step 2.
+export const LOOKAHEAD_SAMPLES = 30;
 export const COMPLETE_RATIO = 0.9;
 
 export function toleranceForLevel(difficulty: DifficultyId, thickLines = false): number {
@@ -45,25 +48,29 @@ export function dist(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function resamplePolyline(points: readonly GlyphPoint[], step = 2): Point[] {
-  if (points.length === 0) return [];
-  if (points.length === 1) return [{ x: points[0][0], y: points[0][1] }];
+/** Even arc-length resampling: one sample every `step` units, endpoint kept. */
+function resamplePolyline(points: readonly Point[], step = SAMPLE_STEP): Point[] {
+  if (points.length <= 1) return [...points];
 
-  const out: Point[] = [{ x: points[0][0], y: points[0][1] }];
+  const out: Point[] = [points[0]];
+  let carried = 0; // distance travelled since the last emitted sample
   for (let i = 1; i < points.length; i++) {
-    const p0: Point = { x: points[i - 1][0], y: points[i - 1][1] };
-    const p1: Point = { x: points[i][0], y: points[i][1] };
+    const p0 = points[i - 1];
+    const p1 = points[i];
     const segLen = dist(p0, p1);
     if (segLen === 0) continue;
-    const steps = Math.max(1, Math.ceil(segLen / step));
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps;
-      out.push({
-        x: p0.x + (p1.x - p0.x) * t,
-        y: p0.y + (p1.y - p0.y) * t,
-      });
+    let at = step - carried;
+    while (at <= segLen) {
+      const t = at / segLen;
+      out.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t });
+      at += step;
     }
+    carried = segLen - (at - step);
   }
+  const end = points[points.length - 1];
+  const last = out[out.length - 1];
+  if (dist(last, end) < step * 0.3 && out.length > 1) out[out.length - 1] = end;
+  else if (dist(last, end) > 0) out.push(end);
   return out;
 }
 
@@ -73,7 +80,7 @@ export function prepareGlyph(glyph: Glyph): PreparedGlyph {
     strokes: glyph.strokes.map((s) => ({
       samples: s.dot
         ? [{ x: s.points[0][0], y: s.points[0][1] }]
-        : resamplePolyline(s.points, 2),
+        : resamplePolyline(smoothPolyline(s.points, s.curve ? 181 : undefined)),
       dot: Boolean(s.dot),
     })),
   };
@@ -145,9 +152,12 @@ export function pointerMove(
 
   const maxLookahead = Math.min(stroke.samples.length - 1, state.progress + LOOKAHEAD_SAMPLES);
   let best = state.progress;
+  let closest = Math.min(tol, dist(p, stroke.samples[best]));
   for (let j = state.progress + 1; j <= maxLookahead; j++) {
-    if (dist(p, stroke.samples[j]) <= tol) {
+    const distance = dist(p, stroke.samples[j]);
+    if (distance < closest) {
       best = j;
+      closest = distance;
     }
   }
 
@@ -163,6 +173,31 @@ export function pointerMove(
     state: { ...state, progress: best },
     strokeCompleted: false,
   };
+}
+
+export function traceSegment(
+  state: TraceState,
+  prepared: PreparedGlyph,
+  from: Point,
+  to: Point,
+  tol: number,
+): ReturnType<typeof pointerMove> {
+  const steps = Math.min(32, Math.max(1, Math.ceil(dist(from, to) / 4)));
+  for (let i = 1; i <= steps; i++) {
+    const fraction = i / steps;
+    const result = pointerMove(
+      state,
+      prepared,
+      {
+        x: from.x + (to.x - from.x) * fraction,
+        y: from.y + (to.y - from.y) * fraction,
+      },
+      tol,
+    );
+    if (result.strokeCompleted) return result;
+    state = result.state;
+  }
+  return { state, strokeCompleted: false };
 }
 
 export function pointerUp(state: TraceState): TraceState {

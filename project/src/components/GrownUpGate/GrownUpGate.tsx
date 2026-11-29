@@ -24,10 +24,6 @@ interface GateProblem {
   readonly options: readonly number[];
 }
 
-const HOLD_MS = 2000;
-const RING_R = 28;
-const RING_C = 2 * Math.PI * RING_R;
-
 function createProblem(avoid?: GateProblem | null): GateProblem {
   // Approved exception in plan T2.4: grown-up gate uses current timestamp as seed.
   const base = Date.now();
@@ -35,11 +31,11 @@ function createProblem(avoid?: GateProblem | null): GateProblem {
   for (let attempt = 0; attempt < 6; attempt++) {
     const rng = createRng((base + attempt * 997) >>> 0);
     const a = rng.int(2, 9);
-    const b = rng.int(2, 9);
-    const answer = a + b;
+    const b = rng.int(3, 12);
+    const answer = a * b;
     const set = new Set<number>([answer]);
     while (set.size < 4) {
-      const candidate = Math.max(4, Math.min(18, answer + rng.int(-4, 4)));
+      const candidate = Math.max(1, answer + rng.int(-10, 10));
       set.add(candidate);
     }
     const next: GateProblem = { a, b, answer, options: rng.shuffle(Array.from(set)) };
@@ -55,15 +51,11 @@ export function GrownUpGate({ onPass, icon = 'settings', label, visibleLabel }: 
   const t = useT();
   const audio = useAudio();
   const calm = useCalmMotion();
-  const [progress, setProgress] = useState(0);
   const [problem, setProblem] = useState<GateProblem | null>(null);
   const [wrong, setWrong] = useState<ReadonlySet<number>>(() => new Set());
   const [wrongCount, setWrongCount] = useState(0);
   const [showWrongAlert, setShowWrongAlert] = useState(false);
   const [shakingOpt, setShakingOpt] = useState<number | null>(null);
-  const holdingRef = useRef(false);
-  const startRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
 
   const resetFeedback = useCallback(() => {
@@ -77,43 +69,13 @@ export function GrownUpGate({ onPass, icon = 'settings', label, visibleLabel }: 
     }
   }, []);
 
-  const stopHold = useCallback(() => {
-    holdingRef.current = false;
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    setProgress(0);
-  }, []);
-
-  const startHold = useCallback(() => {
-    if (holdingRef.current) return;
-    holdingRef.current = true;
-    startRef.current = performance.now();
-
-    const tick = (now: number) => {
-      if (!holdingRef.current) return;
-      const ratio = Math.min(1, (now - startRef.current) / HOLD_MS);
-      setProgress(ratio);
-      if (ratio >= 1) {
-        stopHold();
-        resetFeedback();
-        setProblem(createProblem());
-        return;
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-  }, [resetFeedback, stopHold]);
-
   useEffect(
     () => () => {
-      stopHold();
       if (shakeTimerRef.current !== null) {
         window.clearTimeout(shakeTimerRef.current);
       }
     },
-    [stopHold],
+    [],
   );
 
   const handleClose = () => {
@@ -165,32 +127,13 @@ export function GrownUpGate({ onPass, icon = 'settings', label, visibleLabel }: 
         type="button"
         className={styles.trigger}
         aria-label={label ?? t('nav.settings')}
-        title={t('gate.hold')}
-        onPointerDown={startHold}
-        onPointerUp={stopHold}
-        onPointerLeave={stopHold}
-        onPointerCancel={stopHold}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') startHold();
-        }}
-        onKeyUp={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') stopHold();
+        onClick={() => {
+          resetFeedback();
+          setProblem(createProblem());
         }}
       >
         <Icon name={icon} size={28} />
         {visibleLabel && <span className={styles.triggerLabel}>{visibleLabel}</span>}
-        {progress > 0 && (
-          <svg className={styles.ring} viewBox="0 0 64 64" aria-hidden="true">
-            <circle
-              cx="32"
-              cy="32"
-              r={RING_R}
-              className={styles.ringProgress}
-              strokeDasharray={RING_C}
-              strokeDashoffset={RING_C * (1 - progress)}
-            />
-          </svg>
-        )}
       </button>
 
       <Dialog open={problem !== null} onClose={handleClose} labelledBy="gate-title">

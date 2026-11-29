@@ -1,3 +1,39 @@
+.activity {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.activity:has(.actions) {
+  --board: min(100%, clamp(180px, 44vh, 440px));
+  gap: var(--space-4);
+}
+
+.activity:has(.actions) .wrap {
+  background: var(--sky-50);
+  width: var(--board);
+}
+
+/* Same width as the board: example button fills the row, reset is a square beside it. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: var(--board);
+}
+
+.actions > * {
+  min-width: 0;
+}
+
+.demoBtn {
+  white-space: nowrap;
+  padding-inline: var(--space-3);
+  font-size: clamp(15px, 4.4vw, 20px);
+}
+
 .wrap {
   position: relative;
   width: min(100%, 440px);
@@ -29,8 +65,12 @@
 
 .startDot {
   position: absolute;
+  width: clamp(18px, 6.5%, 28px);
+  height: clamp(18px, 6.5%, 28px);
   border-radius: 50%;
   background: var(--success-500);
+  border: 2px solid var(--navy-900);
+  box-shadow: 0 0 0 2px var(--white);
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: tracePulse 1.2s ease-in-out infinite;
@@ -38,6 +78,12 @@
 
 .startDotCalm {
   animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startDot {
+    animation: none;
+  }
 }
 
 @keyframes tracePulse {
@@ -52,7 +98,9 @@
 
 .againBtn {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  /* Icon-only, lifted over the card's top edge: stays clear of the letter (glyphs keep a 10% margin)
+     without pushing past the card's sides on narrow phones. */
+  top: calc(-1 * var(--space-5));
+  right: var(--space-2);
   z-index: 2;
 }

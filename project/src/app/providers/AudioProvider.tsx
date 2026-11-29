@@ -38,11 +38,7 @@ export function AudioProvider({ children }: { readonly children: ReactNode }) {
     };
   }, [manager]);
 
-  useEffect(() => {
-    return () => {
-      manager.dispose();
-    };
-  }, [manager]);
+  // App-lifetime singleton: disposing on unmount kills audio under StrictMode's dev remount.
 
   return <AudioContextReact.Provider value={manager}>{children}</AudioContextReact.Provider>;
 }

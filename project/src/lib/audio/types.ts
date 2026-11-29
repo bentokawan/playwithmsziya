@@ -44,6 +44,8 @@ export const PHRASE_IDS = [
   'your-turn',
   'time-up',
   'ready-go',
+  'trace-letters',
+  'trace-hijaiyah',
 ] as const;
 export type PhraseId = (typeof PHRASE_IDS)[number];
 

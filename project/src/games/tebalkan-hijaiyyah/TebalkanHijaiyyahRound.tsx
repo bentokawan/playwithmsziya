@@ -39,6 +39,7 @@ export function TebalkanHijaiyyahRound({
         />
         <TracingCanvas
           glyph={round.glyph}
+          writingGuide="hijaiyah"
           difficulty={config.difficulty}
           player={player}
           thickLines={thickLines}
