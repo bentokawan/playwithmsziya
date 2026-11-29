@@ -39,6 +39,35 @@ export function Dialog({ open, onClose, labelledBy, size = 'default', children }
     return () => el.removeEventListener('cancel', handleCancel);
   }, [onClose]);
 
+  // On-screen keyboards (tablets) cover the lower part of the screen: keep the typed-in field visible.
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    let timer: number | null = null;
+    let focused: HTMLElement | null = null;
+    const reveal = () => focused?.scrollIntoView({ block: 'center' });
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || !t.matches('input, textarea, [contenteditable]')) return;
+      focused = t;
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(reveal, 300);
+    };
+    const onFocusOut = () => {
+      focused = null;
+    };
+    const vv = window.visualViewport;
+    el.addEventListener('focusin', onFocusIn);
+    el.addEventListener('focusout', onFocusOut);
+    vv?.addEventListener('resize', reveal);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      el.removeEventListener('focusin', onFocusIn);
+      el.removeEventListener('focusout', onFocusOut);
+      vv?.removeEventListener('resize', reveal);
+    };
+  }, []);
+
   const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (e.target === dialogRef.current) {
       onClose();

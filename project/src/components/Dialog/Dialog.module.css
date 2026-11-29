@@ -7,6 +7,9 @@
   box-shadow: var(--side-white);
   max-width: min(520px, calc(100vw - var(--space-6)));
   width: 100%;
+  max-height: calc(100dvh - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .wide {
