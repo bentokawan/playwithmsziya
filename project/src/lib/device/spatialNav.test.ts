@@ -73,4 +73,41 @@ describe('installSpatialNav', () => {
     press(a);
     expect(document.activeElement?.id).toBe('a');
   });
+  it('still navigates inside an open dialog while an arrow-key game is mounted', () => {
+    off = setup();
+    document.body.insertAdjacentHTML('beforeend', '<div data-arrow-keys></div><dialog open></dialog>');
+    const a = document.getElementById('a')!;
+    a.focus();
+    press(a);
+    // dialog scope has no other focusables, so focus stays; the point is it is not blocked by the game guard
+    const dlg = document.querySelector('dialog')!;
+    dlg.innerHTML = '<button id="d1"></button><button id="d2"></button>';
+    const rect = (x: number) =>
+      ({ x, y: 0, width: 50, height: 50, left: x, top: 0, right: x + 50, bottom: 50 }) as DOMRect;
+    document.getElementById('d1')!.getBoundingClientRect = () => rect(0);
+    document.getElementById('d2')!.getBoundingClientRect = () => rect(100);
+    const d1 = document.getElementById('d1')!;
+    d1.focus();
+    press(d1);
+    expect(document.activeElement?.id).toBe('d2');
+  });
+  it('does nothing when nothing is focused (arrows keep scrolling the page)', () => {
+    off = setup();
+    (document.activeElement as HTMLElement | null)?.blur();
+    const ev = press(document.body);
+    expect(ev.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+  });
+  it('navigates away from a checkbox', () => {
+    off = setup();
+    document.body.insertAdjacentHTML('beforeend', '<input id="c" type="checkbox">');
+    const c = document.getElementById('c')!;
+    c.getBoundingClientRect = () =>
+      ({ x: 0, y: 200, width: 50, height: 50, left: 0, top: 200, right: 50, bottom: 250 }) as DOMRect;
+    document.getElementById('a')!.getBoundingClientRect = () =>
+      ({ x: 200, y: 200, width: 50, height: 50, left: 200, top: 200, right: 250, bottom: 250 }) as DOMRect;
+    c.focus();
+    press(c);
+    expect(document.activeElement?.id).toBe('a');
+  });
 });

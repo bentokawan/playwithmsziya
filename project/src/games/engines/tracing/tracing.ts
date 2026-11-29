@@ -48,24 +48,29 @@ export function dist(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/** Even arc-length resampling: one sample every `step` units, endpoint kept. */
 function resamplePolyline(points: readonly Point[], step = SAMPLE_STEP): Point[] {
   if (points.length <= 1) return [...points];
 
   const out: Point[] = [points[0]];
+  let carried = 0; // distance travelled since the last emitted sample
   for (let i = 1; i < points.length; i++) {
     const p0 = points[i - 1];
     const p1 = points[i];
     const segLen = dist(p0, p1);
     if (segLen === 0) continue;
-    const steps = Math.max(1, Math.ceil(segLen / step));
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps;
-      out.push({
-        x: p0.x + (p1.x - p0.x) * t,
-        y: p0.y + (p1.y - p0.y) * t,
-      });
+    let at = step - carried;
+    while (at <= segLen) {
+      const t = at / segLen;
+      out.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t });
+      at += step;
     }
+    carried = segLen - (at - step);
   }
+  const end = points[points.length - 1];
+  const last = out[out.length - 1];
+  if (dist(last, end) < step * 0.3 && out.length > 1) out[out.length - 1] = end;
+  else if (dist(last, end) > 0) out.push(end);
   return out;
 }
 

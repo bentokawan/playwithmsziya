@@ -5,7 +5,7 @@ import { LATIN_LOWER_GLYPHS } from '@/content/glyphs/latin-lower';
 import { LATIN_UPPER_GLYPHS } from '@/content/glyphs/latin-upper';
 import type { GlyphPoint } from '@/content/glyphs/types';
 import { smoothPolyline } from './smooth';
-import { dist, type Point } from './tracing';
+import { dist, prepareGlyph, type Point } from './tracing';
 
 function maxTurnDeg(pts: readonly Point[]): number {
   let max = 0;
@@ -55,6 +55,24 @@ describe('smoothPolyline', () => {
             expect(p.x).toBeLessThanOrEqual(92);
             expect(p.y).toBeGreaterThanOrEqual(8);
             expect(p.y).toBeLessThanOrEqual(92);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe('prepareGlyph sampling', () => {
+  it('spaces samples evenly so 30 samples reach about 30 units', () => {
+    const all = [LATIN_UPPER_GLYPHS, LATIN_LOWER_GLYPHS, HIJAIYYAH_GLYPHS, DIGIT_GLYPHS];
+    for (const set of all) {
+      for (const g of Object.values(set)) {
+        for (const s of prepareGlyph(g).strokes) {
+          if (s.dot || s.samples.length < 32) continue;
+          for (let i = 0; i + 30 < s.samples.length; i += 5) {
+            let path = 0;
+            for (let k = i; k < i + 30; k++) path += dist(s.samples[k], s.samples[k + 1]);
+            expect(path).toBeGreaterThan(28);
           }
         }
       }

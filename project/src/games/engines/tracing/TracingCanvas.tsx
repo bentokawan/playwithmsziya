@@ -287,10 +287,12 @@ export function TracingCanvas({
             if (completedRef.current || activePointerRef.current !== null) return;
             activePointerRef.current = e.pointerId;
             e.currentTarget.setPointerCapture(e.pointerId);
+            const downPts = movePoints(e.nativeEvent, e.currentTarget.getBoundingClientRect());
+            const downPoint = downPts[downPts.length - 1];
             const res = pointerDown(
               stateRef.current,
               prepared,
-              movePoints(e.nativeEvent, e.currentTarget.getBoundingClientRect()).at(-1)!,
+              downPoint,
               tol,
             );
             stateRef.current = res.state;

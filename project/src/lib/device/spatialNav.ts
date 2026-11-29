@@ -15,6 +15,9 @@ const KEY_DIR: Record<string, Dir> = {
 const FOCUSABLE =
   'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"]), input, select, textarea';
 
+const TEXT_FIELD =
+  'textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset])';
+
 const center = (r: Rect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
 
 /** Closest candidate strictly in `dir` from `from`; cross-axis offset counts double. */
@@ -47,13 +50,14 @@ export function installSpatialNav(doc: Document): () => void {
   const onKey = (e: KeyboardEvent) => {
     const dir = KEY_DIR[e.key];
     if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-    // A game that owns the arrow keys (e.g. the maze) is mounted: stay out of its way.
-    if (doc.querySelector('[data-arrow-keys]')) return;
+    const dialog = doc.querySelector('dialog[open]');
+    // A game that owns the arrow keys (e.g. the maze) is mounted: stay out of its way,
+    // unless a dialog is open on top of it.
+    if (!dialog && doc.querySelector('[data-arrow-keys]')) return;
     const active = doc.activeElement;
-    if (!(active instanceof HTMLElement) || active.matches('input, textarea, select, [contenteditable]')) {
-      return;
-    }
-    const scope = doc.querySelector('dialog[open]') ?? doc;
+    // Nothing focused (body): leave arrows to the page (scrolling).
+    if (!(active instanceof HTMLElement) || active === doc.body || active.matches(TEXT_FIELD)) return;
+    const scope = dialog ?? doc;
     const candidates = Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE))
       .filter((el) => el !== active)
       .map((el) => ({ id: el, rect: el.getBoundingClientRect() }))
