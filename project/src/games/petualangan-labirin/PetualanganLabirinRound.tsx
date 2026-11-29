@@ -146,7 +146,7 @@ export function PetualanganLabirinRound({
   const kukuSize = round.size <= 4 ? 52 : round.size <= 6 ? 38 : 28;
 
   return (
-    <div className={arenaStyles.arena}>
+    <div className={arenaStyles.arena} data-arrow-keys>
       <div className={arenaStyles.prompt}>
         <div
           className={styles.grid}
