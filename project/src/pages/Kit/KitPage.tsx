@@ -21,6 +21,7 @@ import { TurnBanner } from '@/components/TurnBanner/TurnBanner';
 import { CATALOG } from '@/games/catalog';
 import { WORLD_IDS } from '@/games/ids';
 import { TracingCanvas } from '@/games/engines/tracing/TracingCanvas';
+import { prepareGlyph } from '@/games/engines/tracing/tracing';
 import { DIGIT_GLYPHS } from '@/content/glyphs/digits';
 import { HIJAIYYAH_GLYPHS } from '@/content/glyphs/hijaiyyah';
 import { LATIN_LOWER_GLYPHS } from '@/content/glyphs/latin-lower';
@@ -57,6 +58,43 @@ const ALL_ICONS: readonly IconName[] = [
   'hand-point',
   'listen',
 ];
+
+function GlyphSheet({ title, glyphs }: { readonly title: string; readonly glyphs: Record<string, Glyph> }) {
+  return (
+    <section className={styles.section}>
+      <h2 className="t-title">{title}</h2>
+      <div className={styles.row}>
+        {Object.entries(glyphs).map(([id, g]) => {
+          const prepared = prepareGlyph(g);
+          return (
+            <figure key={id} style={{ margin: 0, textAlign: 'center' }}>
+              <svg viewBox="0 0 100 100" width={96} height={96} style={{ background: '#fff', borderRadius: 12 }}>
+                {prepared.strokes.map((s, i) =>
+                  s.dot ? (
+                    <circle key={i} cx={s.samples[0].x} cy={s.samples[0].y} r={4} fill="#0A8FD6" />
+                  ) : (
+                    <g key={i}>
+                      <polyline
+                        points={s.samples.map((p) => `${p.x},${p.y}`).join(' ')}
+                        fill="none"
+                        stroke="#0A8FD6"
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx={s.samples[0].x} cy={s.samples[0].y} r={3} fill="#1F9E5C" />
+                    </g>
+                  ),
+                )}
+              </svg>
+              <figcaption style={{ fontSize: 12 }}>{id}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export function KitPage() {
   const { prefs, update } = usePreferences();
@@ -269,6 +307,10 @@ export function KitPage() {
           ))}
         </div>
       </section>
+
+      <GlyphSheet title="Glyph sheet: Latin upper" glyphs={LATIN_UPPER_GLYPHS} />
+      <GlyphSheet title="Glyph sheet: Latin lower" glyphs={LATIN_LOWER_GLYPHS} />
+      <GlyphSheet title="Glyph sheet: Hijaiyyah" glyphs={HIJAIYYAH_GLYPHS} />
     </main>
   );
 }
