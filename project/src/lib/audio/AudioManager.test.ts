@@ -257,5 +257,34 @@ describe('AudioManager', () => {
     expect(created).toEqual(['/audio/music/world-angka.mp3', '/audio/ambient/meadow.mp3']);
     audio.dispose();
   });
-});
 
+  it('fully stops and releases the previous scene loops when the scene changes', async () => {
+    const env = createMockAudioEnv();
+    const els: HTMLAudioElement[] = [];
+    const audio = new AudioManager({
+      createContext: () => env.ctx,
+      fetch: env.mockFetch,
+      createMediaElement: () => {
+        const el = env.createMediaElement();
+        els.push(el);
+        return el;
+      },
+      isDev: false,
+      urlResolver: {
+        sceneAudioUrl: (id) => `/audio/${id.replace(':', '/')}.mp3`,
+        speechUrl: () => null,
+      },
+    });
+
+    audio.setScene({ music: 'home', ambient: 'meadow' });
+    audio.setScene({ music: 'world-angka', ambient: 'meadow' });
+    audio.setScene({ music: 'home', ambient: null });
+    // home#1, meadow#1, world-angka#2 (meadow reused), home#3
+    const stale = els.filter((el) => el.src === '');
+    expect(stale.length).toBeGreaterThanOrEqual(3);
+    const live = els.filter((el) => el.src !== '');
+    expect(live).toHaveLength(1);
+    expect(live[0].src).toBe('/audio/music/home.mp3');
+    audio.dispose();
+  });
+});

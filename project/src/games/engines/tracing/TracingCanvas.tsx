@@ -68,6 +68,8 @@ export function TracingCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prepared = useMemo(() => prepareGlyph(glyph), [glyph]);
   const tol = toleranceForLevel(difficulty, thickLines);
+  // Drawn width is independent of the (invisible) hit tolerance, or letters turn into blobs.
+  const trackW = Math.min(10, Math.max(6, tol * 0.75));
 
   const stateRef = useRef<TraceState>(INITIAL_TRACE_STATE);
   const activePointerRef = useRef<number | null>(null);
@@ -115,7 +117,7 @@ export function TracingCanvas({
       const s = prepared.strokes[i];
       if (s.dot) {
         const pt = s.samples[0];
-        const dotRadius = Math.min(tol * 0.45, 7);
+        const dotRadius = Math.min(trackW * 0.5, 5);
         ctx.beginPath();
         ctx.arc(pt.x * scale, pt.y * scale, dotRadius * scale, 0, Math.PI * 2);
         ctx.fillStyle = i < st.strokeIndex || st.done ? fillCol : '#EAF7FF';
@@ -125,13 +127,13 @@ export function TracingCanvas({
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = tol * 2.2 * scale;
+      ctx.lineWidth = trackW * scale;
       ctx.strokeStyle = '#EAF7FF';
       ctx.setLineDash([]);
       strokePath(ctx, s.samples, scale);
       ctx.stroke();
 
-      ctx.lineWidth = Math.max(2, 2.5 * scale);
+      ctx.lineWidth = Math.max(1.5, 1.2 * scale);
       ctx.strokeStyle = '#7FD3FF';
       ctx.setLineDash([6, 6]);
       strokePath(ctx, s.samples, scale);
@@ -149,7 +151,7 @@ export function TracingCanvas({
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = tol * 1.5 * scale;
+      ctx.lineWidth = trackW * 0.6 * scale;
       ctx.strokeStyle = fillCol;
       strokePath(ctx, s.samples, scale, endIdx);
       ctx.stroke();
@@ -167,8 +169,8 @@ export function TracingCanvas({
         if (showArrow) {
           const nextPt = curStroke.samples[Math.min(st.progress + 3, curStroke.samples.length - 1)];
           const angle = Math.atan2(nextPt.y - targetPt.y, nextPt.x - targetPt.x);
-          const ax = (targetPt.x + Math.cos(angle) * tol * 1.1) * scale;
-          const ay = (targetPt.y + Math.sin(angle) * tol * 1.1) * scale;
+          const ax = (targetPt.x + Math.cos(angle) * trackW * 0.9) * scale;
+          const ay = (targetPt.y + Math.sin(angle) * trackW * 0.9) * scale;
           ctx.save();
           ctx.translate(ax, ay);
           ctx.rotate(angle);
@@ -185,7 +187,7 @@ export function TracingCanvas({
     }
 
     ctx.restore();
-  }, [prepared, tol, player, difficulty]);
+  }, [prepared, trackW, player, difficulty]);
 
   const paintRef = useRef(paint);
   useEffect(() => {
