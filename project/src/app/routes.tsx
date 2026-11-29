@@ -5,14 +5,12 @@ import {
   Route,
   Routes,
   useLocation,
-  useNavigate,
   useParams,
 } from 'react-router-dom'
 import { LoadingState } from '@/components/LoadingState/LoadingState'
 import { DUR, EASE_OUT_SOFT } from '@/design/motion'
 import { useCalmMotion } from '@/design/useCalmMotion'
 import { isGameId } from '@/games/ids'
-import { useT } from '@/i18n/useT'
 import { OnlineGate } from './OnlineGate'
 
 const SplashPage = lazy(() =>
@@ -22,6 +20,11 @@ const SplashPage = lazy(() =>
 )
 const HomePage = lazy(() =>
   import('@/pages/Home/HomePage').then((mod) => ({ default: mod.HomePage }))
+)
+const NotFoundPage = lazy(() =>
+  import('@/pages/NotFound/NotFoundPage').then((mod) => ({
+    default: mod.NotFoundPage,
+  }))
 )
 const IntroPage = lazy(() =>
   import('@/pages/Intro/IntroPage').then((mod) => ({ default: mod.IntroPage }))
@@ -81,19 +84,6 @@ function LoadingFallback({ isAdmin = false }: { readonly isAdmin?: boolean }) {
   )
 }
 
-function NotFoundView() {
-  const t = useT()
-  const navigate = useNavigate()
-  return (
-    <main style={{ padding: '48px 24px', textAlign: 'center' }}>
-      <h1 className="t-title">{t('notFound.title')}</h1>
-      <button type="button" onClick={() => navigate('/home')}>
-        {t('nav.home')}
-      </button>
-    </main>
-  )
-}
-
 function ValidatedGameRoute({
   children,
 }: {
@@ -101,7 +91,7 @@ function ValidatedGameRoute({
 }) {
   const { gameId = '' } = useParams()
   if (!isGameId(gameId)) {
-    return <NotFoundView />
+    return <NotFoundPage />
   }
   return <>{children}</>
 }
@@ -178,7 +168,7 @@ export function AppRoutes() {
       <Route path="/pendamping" element={<ParentsPage />} />
       <Route path="/admin/*" element={<AdminRoutes />} />
       {KitPage && <Route path="/_kit" element={<KitPage />} />}
-      <Route path="*" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 

@@ -115,7 +115,8 @@ export const id = {
 
   'stickers.title': 'Buku Stiker',
   'stickers.count': '{n} dari {total}',
-  'notFound.title': 'Permainan tidak ditemukan',
+  'notFound.title': 'Ups! Halaman tidak ditemukan',
+  'notFound.message': "Halaman ini mungkin sudah pindah atau tidak ada. Yuk kembali ke beranda!",
   'error.title': 'Ups, ada yang salah',
   'error.retry': 'Coba lagi',
 

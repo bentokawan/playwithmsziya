@@ -113,7 +113,8 @@ export const en: Messages = {
 
   'stickers.title': 'Sticker Book',
   'stickers.count': '{n} of {total}',
-  'notFound.title': 'Game not found',
+  'notFound.title': 'Oops! Page not found',
+  'notFound.message': "This page may have moved or never existed. Let's go back home!",
   'error.title': 'Oops, something went wrong',
   'error.retry': 'Try again',
 
