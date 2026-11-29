@@ -52,6 +52,9 @@ function strokePath(
   ctx.lineTo(end.x * scale, end.y * scale);
 }
 
+const AUTO_DEMO_DELAY_MS = 400;
+const IDLE_REPLAY_MS = 4000;
+
 function getTargetPoint(prepared: PreparedGlyph, state: TraceState): Point | null {
   if (state.done) return null;
   const stroke = prepared.strokes[state.strokeIndex];
@@ -82,6 +85,8 @@ export function TracingCanvas({
   const lastPointRef = useRef<Point | null>(null);
   const demoFrame = useRef<number | null>(null);
   const demoRef = useRef<TraceState | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const startDemoRef = useRef<() => void>(() => {});
   const [showDemo, setShowDemo] = useState(false);
   const schedulerRef = useRef<FrameScheduler | null>(null);
   const completedRef = useRef(false);
@@ -301,6 +306,7 @@ export function TracingCanvas({
       scheduler.cancel();
       schedulerRef.current = null;
       if (demoFrame.current !== null) window.cancelAnimationFrame(demoFrame.current);
+      if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
       if (completeTimerRef.current !== null) {
         window.clearTimeout(completeTimerRef.current);
         completeTimerRef.current = null;
@@ -314,6 +320,7 @@ export function TracingCanvas({
     }
     if (next.done && !completedRef.current) {
       completedRef.current = true;
+      clearIdle();
       setDoneUi(true);
       audio.sfx('correct');
       const delayMs = calmMotion ? 0 : Math.round(DUR.celebrate * 1000);
@@ -333,6 +340,7 @@ export function TracingCanvas({
     stateRef.current = pointerUp(stateRef.current);
     syncDotUi(stateRef.current);
     schedulerRef.current?.schedule();
+    scheduleIdle();
   };
 
   const stopDemo = () => {
@@ -341,6 +349,21 @@ export function TracingCanvas({
     demoRef.current = null;
     setShowDemo(false);
     schedulerRef.current?.schedule();
+    scheduleIdle();
+  };
+
+  const clearIdle = () => {
+    if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = null;
+  };
+
+  // No response for IDLE_REPLAY_MS: show the example stroke again.
+  const scheduleIdle = () => {
+    clearIdle();
+    if (!writingGuide || completedRef.current) return;
+    idleTimerRef.current = window.setTimeout(() => {
+      if (activePointerRef.current === null && !demoRef.current) startDemoRef.current();
+    }, IDLE_REPLAY_MS);
   };
 
   const toggleDemo = () => {
@@ -348,12 +371,20 @@ export function TracingCanvas({
       stopDemo();
       return;
     }
-    if (completedRef.current) return;
+    startDemo();
+  };
+
+  const startDemo = () => {
+    if (completedRef.current || demoRef.current) return;
+    clearIdle();
     if (activePointerRef.current !== null) endPointer(activePointerRef.current);
     demoRef.current = INITIAL_TRACE_STATE;
     setShowDemo(true);
     schedulerRef.current?.schedule();
-    if (calmMotion) return;
+    if (calmMotion) {
+      scheduleIdle();
+      return;
+    }
 
     let index = 0;
     let startedAt = performance.now();
@@ -428,6 +459,17 @@ export function TracingCanvas({
     handleFinishCheck(state, completed);
   };
 
+  useEffect(() => {
+    startDemoRef.current = startDemo;
+  });
+
+  // Auto-show the example stroke at the start of every new letter.
+  useEffect(() => {
+    if (!writingGuide) return;
+    const id = window.setTimeout(() => startDemoRef.current(), AUTO_DEMO_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [prepared, writingGuide]);
+
   const showStartDot = !showDemo && !doneUi && !dotUi.active && dotUi.point !== null;
 
   return (
@@ -446,6 +488,7 @@ export function TracingCanvas({
               if (e.button !== 0 || completedRef.current || activePointerRef.current !== null)
                 return;
               if (demoRef.current) stopDemo();
+              clearIdle();
               activePointerRef.current = e.pointerId;
               e.currentTarget.setPointerCapture(e.pointerId);
               const downPts = movePoints(e.nativeEvent, e.currentTarget.getBoundingClientRect());
@@ -495,10 +538,12 @@ export function TracingCanvas({
           <BlockButton
             variant="white"
             size="nav"
+            icon="hand-point"
             label={t('trace.demo')}
             ariaPressed={showDemo}
             disabled={doneUi}
             onPress={toggleDemo}
+            className={styles.demoBtn}
           />
           <BlockButton
             variant="white"

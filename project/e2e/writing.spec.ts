@@ -16,6 +16,10 @@ for (const game of ['menulis-huruf', 'tebalkan-hijaiyyah']) {
     await expect(canvas).toBeVisible()
     await expect(demo).toBeVisible()
     await expect(page.locator('[role="img"][aria-label*="Ronde"] svg').first()).toBeAttached()
+    // Example stroke shows automatically at the start.
+    await expect(demo).toHaveAttribute('aria-pressed', 'true')
+    await reset.click()
+    await expect(demo).toHaveAttribute('aria-pressed', 'false')
 
     const bitmap = () =>
       canvas.evaluate(async (el: HTMLCanvasElement) => {
@@ -59,7 +63,7 @@ for (const game of ['menulis-huruf', 'tebalkan-hijaiyyah']) {
     const board = page.locator('[data-glyph-id]')
     const canvas = board.locator('canvas')
     const demo = page.getByRole('button', { name: 'Contoh goresan' })
-    await demo.click()
+    // The example stroke starts by itself and ends by itself.
     await expect(demo).toHaveAttribute('aria-pressed', 'true')
     await expect(demo).toHaveAttribute('aria-pressed', 'false', {
       timeout: 8000,

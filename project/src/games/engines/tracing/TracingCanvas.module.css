@@ -5,16 +5,33 @@
   width: 100%;
 }
 
-.activity:has(.actions) .wrap {
-  background: var(--sky-50);
-  width: min(100%, clamp(180px, 44vh, 440px));
+.activity:has(.actions) {
+  --board: min(100%, clamp(180px, 44vh, 440px));
+  gap: var(--space-4);
 }
 
+.activity:has(.actions) .wrap {
+  background: var(--sky-50);
+  width: var(--board);
+}
+
+/* Same width as the board: example button fills the row, reset is a square beside it. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: var(--board);
+}
+
+.actions > * {
+  min-width: 0;
+}
+
+.demoBtn {
+  white-space: nowrap;
+  padding-inline: var(--space-3);
+  font-size: clamp(15px, 4.4vw, 20px);
 }
 
 .wrap {
