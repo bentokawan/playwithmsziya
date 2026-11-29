@@ -117,8 +117,7 @@ export const en: Messages = {
   'error.title': 'Oops, something went wrong',
   'error.retry': 'Try again',
 
-  'gate.hold': 'Hold for grown-ups',
-  'gate.question': 'For grown-ups: {a} + {b} = ?',
+  'gate.question': 'For grown-ups: {a} × {b} = ?',
   'gate.wrong': 'Not quite, try again',
   'parents.title': 'Grown-up Settings',
   'parents.language': 'Language',

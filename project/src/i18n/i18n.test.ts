@@ -13,7 +13,7 @@ describe('i18n', () => {
   it('interpolates variables literally in both locales', () => {
     expect(translate('id', 'play.round', { n: 2, total: 4 })).toBe('Ronde 2 dari 4');
     expect(translate('en', 'play.round', { n: 2, total: 4 })).toBe('Round 2 of 4');
-    expect(translate('id', 'gate.question', { a: 3, b: 5 })).toBe('Untuk orang dewasa: 3 + 5 = ?');
+    expect(translate('id', 'gate.question', { a: 3, b: 5 })).toBe('Untuk orang dewasa: 3 × 5 = ?');
     expect(translate('en', 'play.turn', { name: 'Bunny' })).toBe("Bunny's turn!");
   });
 });

@@ -96,8 +96,9 @@ export function TracingCanvas({
       const s = prepared.strokes[i];
       if (s.dot) {
         const pt = s.samples[0];
+        const dotRadius = Math.min(tol * 0.45, 7);
         ctx.beginPath();
-        ctx.arc(pt.x * scale, pt.y * scale, tol * scale, 0, Math.PI * 2);
+        ctx.arc(pt.x * scale, pt.y * scale, dotRadius * scale, 0, Math.PI * 2);
         ctx.fillStyle = i < st.strokeIndex || st.done ? fillCol : '#EAF7FF';
         ctx.fill();
         continue;
@@ -313,8 +314,6 @@ export function TracingCanvas({
             style={{
               left: `${dotUi.point.x}%`,
               top: `${dotUi.point.y}%`,
-              width: `${tol * 2}%`,
-              height: `${tol * 2}%`,
             }}
             aria-hidden="true"
           />
