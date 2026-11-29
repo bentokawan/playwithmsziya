@@ -6,6 +6,7 @@ import { DUR } from '@/design/motion';
 import { useT } from '@/i18n/useT';
 import type { DifficultyId, PlayerNumber } from '@/lib/session/session';
 import { createFrameScheduler, type FrameScheduler } from './frameScheduler';
+import { movePoints } from './pointer';
 import {
   INITIAL_TRACE_STATE,
   pointerDown,
@@ -26,6 +27,24 @@ export interface TracingCanvasProps {
   readonly thickLines: boolean;
   readonly calmMotion: boolean;
   readonly onComplete: (info: { readonly attempts: number; readonly firstTry: boolean }) => void;
+}
+
+function strokePath(
+  ctx: CanvasRenderingContext2D,
+  pts: readonly Point[],
+  scale: number,
+  endIdx = pts.length - 1,
+): void {
+  ctx.beginPath();
+  if (endIdx < 0 || pts.length === 0) return;
+  ctx.moveTo(pts[0].x * scale, pts[0].y * scale);
+  for (let i = 1; i < endIdx; i++) {
+    const mx = ((pts[i].x + pts[i + 1].x) / 2) * scale;
+    const my = ((pts[i].y + pts[i + 1].y) / 2) * scale;
+    ctx.quadraticCurveTo(pts[i].x * scale, pts[i].y * scale, mx, my);
+  }
+  const end = pts[Math.min(endIdx, pts.length - 1)];
+  ctx.lineTo(end.x * scale, end.y * scale);
 }
 
 function getTargetPoint(prepared: PreparedGlyph, state: TraceState): Point | null {
@@ -104,26 +123,18 @@ export function TracingCanvas({
         continue;
       }
 
-      ctx.beginPath();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = tol * 2 * scale;
+      ctx.lineWidth = tol * 2.2 * scale;
       ctx.strokeStyle = '#EAF7FF';
       ctx.setLineDash([]);
-      s.samples.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x * scale, pt.y * scale);
-        else ctx.lineTo(pt.x * scale, pt.y * scale);
-      });
+      strokePath(ctx, s.samples, scale);
       ctx.stroke();
 
-      ctx.beginPath();
       ctx.lineWidth = Math.max(2, 2.5 * scale);
       ctx.strokeStyle = '#7FD3FF';
       ctx.setLineDash([6, 6]);
-      s.samples.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x * scale, pt.y * scale);
-        else ctx.lineTo(pt.x * scale, pt.y * scale);
-      });
+      strokePath(ctx, s.samples, scale);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -136,16 +147,11 @@ export function TracingCanvas({
       const endIdx = i < st.strokeIndex || st.done ? s.samples.length - 1 : st.progress;
       if (endIdx <= 0) continue;
 
-      ctx.beginPath();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = tol * 1.6 * scale;
+      ctx.lineWidth = tol * 1.5 * scale;
       ctx.strokeStyle = fillCol;
-      for (let k = 0; k <= endIdx; k++) {
-        const pt = s.samples[k];
-        if (k === 0) ctx.moveTo(pt.x * scale, pt.y * scale);
-        else ctx.lineTo(pt.x * scale, pt.y * scale);
-      }
+      strokePath(ctx, s.samples, scale, endIdx);
       ctx.stroke();
     }
 
@@ -222,14 +228,6 @@ export function TracingCanvas({
     };
   }, []);
 
-  const toLogical = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100,
-      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100,
-    };
-  };
-
   const handleFinishCheck = (next: TraceState, strokeCompleted: boolean) => {
     if (strokeCompleted && !next.done) {
       audio.sfx('stroke-done');
@@ -289,7 +287,12 @@ export function TracingCanvas({
             if (completedRef.current || activePointerRef.current !== null) return;
             activePointerRef.current = e.pointerId;
             e.currentTarget.setPointerCapture(e.pointerId);
-            const res = pointerDown(stateRef.current, prepared, toLogical(e), tol);
+            const res = pointerDown(
+              stateRef.current,
+              prepared,
+              movePoints(e.nativeEvent, e.currentTarget.getBoundingClientRect()).at(-1)!,
+              tol,
+            );
             stateRef.current = res.state;
             syncDotUi(res.state);
             schedulerRef.current?.schedule();
@@ -297,11 +300,21 @@ export function TracingCanvas({
           }}
           onPointerMove={(e) => {
             if (activePointerRef.current !== e.pointerId || completedRef.current) return;
-            const res = pointerMove(stateRef.current, prepared, toLogical(e), tol);
-            stateRef.current = res.state;
-            if (res.strokeCompleted) syncDotUi(res.state);
+            const rect = e.currentTarget.getBoundingClientRect();
+            let state = stateRef.current;
+            let completed = false;
+            for (const p of movePoints(e.nativeEvent, rect)) {
+              const res = pointerMove(state, prepared, p, tol);
+              state = res.state;
+              if (res.strokeCompleted) {
+                completed = true;
+                break;
+              }
+            }
+            stateRef.current = state;
+            if (completed) syncDotUi(state);
             schedulerRef.current?.schedule();
-            handleFinishCheck(res.state, res.strokeCompleted);
+            handleFinishCheck(state, completed);
           }}
           onPointerUp={(e) => endPointer(e.pointerId)}
           onPointerCancel={(e) => endPointer(e.pointerId)}

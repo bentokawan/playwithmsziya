@@ -184,4 +184,22 @@ describe('tracing engine (§T)', () => {
     expect(tap.strokeCompleted).toBe(true);
     expect(tap.state.done).toBe(true);
   });
+
+  it('coalesced points advance past a single far jump', () => {
+    const prepared = prepareGlyph({
+      id: 'L',
+      strokes: [{ points: [[28, 14], [28, 86], [74, 86]] }],
+    });
+    const samples = prepared.strokes[0].samples;
+    const start = pointerDown(INITIAL_TRACE_STATE, prepared, samples[0], 14).state;
+
+    let stepped = start;
+    for (let i = 10; i <= 60; i += 10) {
+      stepped = pointerMove(stepped, prepared, samples[i], 14).state;
+    }
+    expect(stepped.progress).toBeGreaterThanOrEqual(60);
+
+    const jumped = pointerMove(start, prepared, samples[60], 14).state;
+    expect(jumped.progress).toBe(0);
+  });
 });
