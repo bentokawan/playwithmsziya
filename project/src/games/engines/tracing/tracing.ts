@@ -1,5 +1,6 @@
-import type { Glyph, GlyphPoint } from '@/content/glyphs/types';
+import type { Glyph } from '@/content/glyphs/types';
 import type { DifficultyId } from '@/lib/session/session';
+import { smoothPolyline } from './smooth';
 
 export interface Point {
   readonly x: number;
@@ -33,7 +34,9 @@ export const INITIAL_TRACE_STATE: TraceState = {
 };
 
 export const START_RADIUS_FACTOR = 2.5;
-export const LOOKAHEAD_SAMPLES = 15;
+export const SAMPLE_STEP = 1;
+// Same ~30-unit reach as the old 15 samples at step 2.
+export const LOOKAHEAD_SAMPLES = 30;
 export const COMPLETE_RATIO = 0.9;
 
 export function toleranceForLevel(difficulty: DifficultyId, thickLines = false): number {
@@ -45,14 +48,13 @@ export function dist(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function resamplePolyline(points: readonly GlyphPoint[], step = 2): Point[] {
-  if (points.length === 0) return [];
-  if (points.length === 1) return [{ x: points[0][0], y: points[0][1] }];
+function resamplePolyline(points: readonly Point[], step = SAMPLE_STEP): Point[] {
+  if (points.length <= 1) return [...points];
 
-  const out: Point[] = [{ x: points[0][0], y: points[0][1] }];
+  const out: Point[] = [points[0]];
   for (let i = 1; i < points.length; i++) {
-    const p0: Point = { x: points[i - 1][0], y: points[i - 1][1] };
-    const p1: Point = { x: points[i][0], y: points[i][1] };
+    const p0 = points[i - 1];
+    const p1 = points[i];
     const segLen = dist(p0, p1);
     if (segLen === 0) continue;
     const steps = Math.max(1, Math.ceil(segLen / step));
@@ -73,7 +75,7 @@ export function prepareGlyph(glyph: Glyph): PreparedGlyph {
     strokes: glyph.strokes.map((s) => ({
       samples: s.dot
         ? [{ x: s.points[0][0], y: s.points[0][1] }]
-        : resamplePolyline(s.points, 2),
+        : resamplePolyline(smoothPolyline(s.points)),
       dot: Boolean(s.dot),
     })),
   };
