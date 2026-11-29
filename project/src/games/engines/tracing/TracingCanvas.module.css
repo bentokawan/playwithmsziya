@@ -54,7 +54,9 @@
 
 .againBtn {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  /* Icon-only, lifted over the card's top edge: stays clear of the letter (glyphs keep a 10% margin)
+     without pushing past the card's sides on narrow phones. */
+  top: calc(-1 * var(--space-5));
+  right: var(--space-2);
   z-index: 2;
 }

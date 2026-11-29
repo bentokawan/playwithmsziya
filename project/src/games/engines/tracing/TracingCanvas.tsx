@@ -29,6 +29,10 @@ export interface TracingCanvasProps {
   readonly onComplete: (info: { readonly attempts: number; readonly firstTry: boolean }) => void;
 }
 
+// Must stay clearly visible on the white card (old #EAF7FF was near-invisible).
+const TRACK_COL = '#CFE7F8';
+const GUIDE_COL = '#4FA9E0';
+
 function strokePath(
   ctx: CanvasRenderingContext2D,
   pts: readonly Point[],
@@ -120,21 +124,24 @@ export function TracingCanvas({
         const dotRadius = Math.min(trackW * 0.5, 5);
         ctx.beginPath();
         ctx.arc(pt.x * scale, pt.y * scale, dotRadius * scale, 0, Math.PI * 2);
-        ctx.fillStyle = i < st.strokeIndex || st.done ? fillCol : '#EAF7FF';
+        ctx.fillStyle = i < st.strokeIndex || st.done ? fillCol : TRACK_COL;
         ctx.fill();
+        ctx.lineWidth = Math.max(1.5, 0.8 * scale);
+        ctx.strokeStyle = GUIDE_COL;
+        ctx.stroke();
         continue;
       }
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.lineWidth = trackW * scale;
-      ctx.strokeStyle = '#EAF7FF';
+      ctx.strokeStyle = TRACK_COL;
       ctx.setLineDash([]);
       strokePath(ctx, s.samples, scale);
       ctx.stroke();
 
       ctx.lineWidth = Math.max(1.5, 1.2 * scale);
-      ctx.strokeStyle = '#7FD3FF';
+      ctx.strokeStyle = GUIDE_COL;
       ctx.setLineDash([6, 6]);
       strokePath(ctx, s.samples, scale);
       ctx.stroke();
@@ -342,6 +349,7 @@ export function TracingCanvas({
         size="nav"
         icon="replay"
         label={t('trace.again')}
+        hideLabel
         onPress={handleReset}
         className={styles.againBtn}
       />

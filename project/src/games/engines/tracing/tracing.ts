@@ -80,7 +80,7 @@ export function prepareGlyph(glyph: Glyph): PreparedGlyph {
     strokes: glyph.strokes.map((s) => ({
       samples: s.dot
         ? [{ x: s.points[0][0], y: s.points[0][1] }]
-        : resamplePolyline(smoothPolyline(s.points)),
+        : resamplePolyline(smoothPolyline(s.points, s.curve ? 181 : undefined)),
       dot: Boolean(s.dot),
     })),
   };

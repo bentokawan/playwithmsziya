@@ -79,3 +79,17 @@ describe('prepareGlyph sampling', () => {
     }
   });
 });
+
+describe('hijaiyyah loop letters', () => {
+  it('draws strokes marked curve without kinks', () => {
+    const ids = ['fa', 'qaf', 'waw', 'mim', 'ya', 'nun', 'haa'] as const;
+    for (const id of ids) {
+      const curves = HIJAIYYAH_GLYPHS[id].strokes.filter((s) => s.curve);
+      expect(curves.length, id).toBeGreaterThan(0);
+      for (const stroke of curves) {
+        const [prep] = prepareGlyph({ id, strokes: [stroke] }).strokes;
+        expect(maxTurnDeg(prep.samples), id).toBeLessThan(20);
+      }
+    }
+  });
+});

@@ -5,6 +5,8 @@ export interface GlyphStroke {
   readonly points: readonly GlyphPoint[];
   /** true = single-tap dot (nuqthah), points has 1 point. */
   readonly dot?: boolean;
+  /** true = one continuous curve (loops, bowls): never split into sharp corners when smoothed. */
+  readonly curve?: boolean;
 }
 
 export interface Glyph {
