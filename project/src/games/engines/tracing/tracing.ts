@@ -152,9 +152,12 @@ export function pointerMove(
 
   const maxLookahead = Math.min(stroke.samples.length - 1, state.progress + LOOKAHEAD_SAMPLES);
   let best = state.progress;
+  let closest = Math.min(tol, dist(p, stroke.samples[best]));
   for (let j = state.progress + 1; j <= maxLookahead; j++) {
-    if (dist(p, stroke.samples[j]) <= tol) {
+    const distance = dist(p, stroke.samples[j]);
+    if (distance < closest) {
       best = j;
+      closest = distance;
     }
   }
 
@@ -170,6 +173,31 @@ export function pointerMove(
     state: { ...state, progress: best },
     strokeCompleted: false,
   };
+}
+
+export function traceSegment(
+  state: TraceState,
+  prepared: PreparedGlyph,
+  from: Point,
+  to: Point,
+  tol: number,
+): ReturnType<typeof pointerMove> {
+  const steps = Math.min(32, Math.max(1, Math.ceil(dist(from, to) / 4)));
+  for (let i = 1; i <= steps; i++) {
+    const fraction = i / steps;
+    const result = pointerMove(
+      state,
+      prepared,
+      {
+        x: from.x + (to.x - from.x) * fraction,
+        y: from.y + (to.y - from.y) * fraction,
+      },
+      tol,
+    );
+    if (result.strokeCompleted) return result;
+    state = result.state;
+  }
+  return { state, strokeCompleted: false };
 }
 
 export function pointerUp(state: TraceState): TraceState {

@@ -9,21 +9,26 @@
 }
 
 .dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--sky-100);
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  color: var(--neutral-300);
 }
 
 .done-p1 {
-  background: var(--blue-500);
+  color: var(--blue-500);
 }
 
 .done-p2 {
-  background: var(--pink-500);
+  color: var(--pink-500);
 }
 
 .active {
-  outline: 3px solid var(--sun-400);
-  outline-offset: 2px;
+  color: var(--sun-400);
+  filter: drop-shadow(0 1px 0 var(--sun-700));
+}
+
+.active svg {
+  stroke: var(--sun-700);
+  stroke-width: 1;
 }

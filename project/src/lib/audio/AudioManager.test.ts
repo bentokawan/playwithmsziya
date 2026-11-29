@@ -188,6 +188,8 @@ describe('AudioManager', () => {
       'your-turn',
       'time-up',
       'ready-go',
+      'trace-letters',
+      'trace-hijaiyah',
     ]);
     expect(SFX_IDS).toContain('tick');
     expect(SFX_IDS).toContain('time-up');

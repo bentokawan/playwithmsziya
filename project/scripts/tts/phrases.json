@@ -4,5 +4,7 @@
   { "key": "great", "id": "Hebat!", "en": "Great job!" },
   { "key": "your-turn", "id": "Giliranmu!", "en": "Your turn!" },
   { "key": "time-up", "id": "Waktu habis!", "en": "Time's up!" },
-  { "key": "ready-go", "id": "Siap… mulai!", "en": "Ready… go!" }
+  { "key": "ready-go", "id": "Siap… mulai!", "en": "Ready… go!" },
+  { "key": "trace-letters", "id": "Lihat contoh goresan, lalu mulai dari titik hijau. Ikuti jalur dengan jari atau mouse. Angkat dan lanjutkan di titik hijau berikutnya.", "en": "Watch the strokes, then start at the green dot. Follow the path with your finger or mouse. Lift and continue at the next green dot." },
+  { "key": "trace-hijaiyah", "id": "Lihat contoh goresan, lalu mulai dari titik hijau. Ikuti arah jalur dari kanan ke kiri. Selesaikan badan huruf, lalu ketuk titik-titiknya.", "en": "Watch the strokes, then start at the green dot. Follow the path from right to left. Finish the letter shape, then tap its dots." }
 ]

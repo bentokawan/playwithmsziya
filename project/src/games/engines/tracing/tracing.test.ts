@@ -7,6 +7,7 @@ import {
   pointerUp,
   prepareGlyph,
   toleranceForLevel,
+  traceSegment,
 } from './tracing';
 
 const FIXTURE_A: Glyph = {
@@ -46,6 +47,20 @@ function traceStroke(
 }
 
 describe('tracing engine (§T)', () => {
+  it('keeps ink under the pointer instead of jumping ahead by the tolerance', () => {
+    const prepared = prepareGlyph(FIXTURE_BA);
+    const samples = prepared.strokes[0].samples;
+    const start = pointerDown(INITIAL_TRACE_STATE, prepared, samples[0], 14).state;
+    expect(pointerMove(start, prepared, samples[4], 14).state.progress).toBe(4);
+  });
+
+  it('follows a fast straight swipe even when the browser sends no intermediate points', () => {
+    const prepared = prepareGlyph({ id: 'I', strokes: [{ points: [[50, 12], [50, 88]] }] });
+    const [first, ...rest] = prepared.strokes[0].samples;
+    const start = pointerDown(INITIAL_TRACE_STATE, prepared, first, 9).state;
+    expect(traceSegment(start, prepared, first, rest[rest.length - 1], 9).state.done).toBe(true);
+    expect(traceSegment(start, prepared, first, { x: 88, y: 88 }, 9).state.done).toBe(false);
+  });
   it('toleranceForLevel returns forgiving tolerances per level and thickLines', () => {
     expect(toleranceForLevel('mudah')).toBe(14);
     expect(toleranceForLevel('sedang')).toBe(11);

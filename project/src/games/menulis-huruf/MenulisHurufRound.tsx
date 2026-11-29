@@ -44,6 +44,7 @@ export function MenulisHurufRound({
         />
         <TracingCanvas
           glyph={round.glyph}
+          writingGuide="latin"
           difficulty={config.difficulty}
           player={player}
           thickLines={thickLines}

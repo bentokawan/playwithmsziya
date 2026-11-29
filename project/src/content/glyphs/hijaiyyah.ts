@@ -1,20 +1,24 @@
 import type { HijaiyyahId } from '@/content/hijaiyyah';
 import type { Glyph } from './types';
 
+const bowl = {
+  points: [[85, 45], [86, 53], [83, 62], [76, 68], [65, 70], [50, 70], [34, 70], [24, 68], [17, 62], [14, 54], [15, 48]],
+} as const;
+
 // Right-to-left isolated forms; dots (nuqthah) are dot: true strokes last, right-to-left.
 export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   alif: { id: 'alif', strokes: [{ points: [[52, 16], [52, 84]] }] },
   ba: {
     id: 'ba',
     strokes: [
-      { points: [[86, 46], [84, 58], [76, 64], [50, 66], [24, 64], [16, 58], [14, 48]] },
-      { points: [[50, 80]], dot: true },
+      bowl,
+      { points: [[50, 86]], dot: true },
     ],
   },
   ta: {
     id: 'ta',
     strokes: [
-      { points: [[86, 48], [82, 62], [50, 66], [18, 62], [14, 48]] },
+      bowl,
       { points: [[58, 34]], dot: true },
       { points: [[42, 34]], dot: true },
     ],
@@ -22,7 +26,7 @@ export const HIJAIYYAH_GLYPHS: Record<HijaiyyahId, Glyph> = {
   tsa: {
     id: 'tsa',
     strokes: [
-      { points: [[86, 50], [82, 64], [50, 68], [18, 64], [14, 50]] },
+      bowl,
       { points: [[60, 36]], dot: true },
       { points: [[40, 36]], dot: true },
       { points: [[50, 22]], dot: true },

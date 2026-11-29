@@ -103,7 +103,7 @@ export class AudioManager implements AudioApi {
       this.ambientEl?.pause();
     } else {
       void this.ctx.resume?.().catch(() => {});
-      if (this.currentMusicId && this.shouldPlayMusic()) {
+      if (this.currentMusicId && this.shouldPlayMusic() && !this.musicEl?.ended) {
         void this.musicEl?.play?.().catch(() => {});
       }
       if (this.currentAmbientId && this.prefs.musicOn) {

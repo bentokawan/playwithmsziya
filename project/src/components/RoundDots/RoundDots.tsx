@@ -1,4 +1,5 @@
 import { useT } from '@/i18n/useT';
+import { Icon } from '@/components/icons/Icon';
 import type { PlayerNumber } from '@/lib/session/session';
 import styles from './RoundDots.module.css';
 
@@ -31,7 +32,9 @@ export function RoundDots({ total, done, player = 1 }: RoundDotsProps) {
             ]
               .filter(Boolean)
               .join(' ')}
-          />
+          >
+            <Icon name="star" size={24} />
+          </span>
         );
       })}
     </div>
