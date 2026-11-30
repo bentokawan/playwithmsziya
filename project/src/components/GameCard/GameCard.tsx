@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { m } from 'motion/react';
 import { useAudio } from '@/app/providers/useAudio';
 import { Icon } from '@/components/icons/Icon';
@@ -25,8 +25,15 @@ export function GameCard({ entry, onOpen, isReady, layout = 'grid' }: GameCardPr
   const [shaking, setShaking] = useState(false);
 
   const playable = isReady ?? entry.status === 'ready';
-  const sky = WORLDS[entry.worldId].palette.sky;
+  const cardTheme = WORLDS[entry.worldId].card;
   const isCompact = layout === 'compact';
+
+  const cardStyle = {
+    '--card-stage': cardTheme.stage,
+    '--card-stage-border': cardTheme.stageBorder,
+    '--card-border': cardTheme.border,
+    '--card-ledge': cardTheme.ledge,
+  } as CSSProperties;
 
   const handleClick = () => {
     if (!playable) {
@@ -47,6 +54,7 @@ export function GameCard({ entry, onOpen, isReady, layout = 'grid' }: GameCardPr
       className={[styles.card, isCompact ? styles.compact : '', playable ? '' : styles.soon]
         .filter(Boolean)
         .join(' ')}
+      style={cardStyle}
       onClick={handleClick}
       aria-disabled={!playable || undefined}
       animate={shaking && !calm ? { rotate: [0, -4, 4, -4, 0] } : { rotate: 0 }}
@@ -60,7 +68,7 @@ export function GameCard({ entry, onOpen, isReady, layout = 'grid' }: GameCardPr
           <span>{t('game.soon')}</span>
         </span>
       )}
-      <div className={styles.art} style={{ background: sky }}>
+      <div className={styles.art}>
         <ObjectImage objectId={entry.icon} size={isCompact ? 72 : 96} decorative />
       </div>
       <div className={styles.text}>

@@ -13,6 +13,13 @@ export interface WorldDef {
     readonly groundDark: string;
     readonly accent: string;
   };
+  /** Curated Home/Result GameCard surface tokens, distinct from PageBackdrop sky & white shell. */
+  readonly card: {
+    readonly stage: string;
+    readonly stageBorder: string;
+    readonly border: string;
+    readonly ledge: string;
+  };
 }
 
 export const WORLDS: Record<WorldId, WorldDef> = {
@@ -28,6 +35,12 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       groundDark: '#2FA866',
       accent: '#0A8FD6',
     },
+    card: {
+      stage: '#D5F3E3',
+      stageBorder: '#AEE4C7',
+      border: '#B7E4CE',
+      ledge: '#86CFA9',
+    },
   },
   huruf: {
     id: 'huruf',
@@ -40,6 +53,12 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       ground: '#F48FB8',
       groundDark: '#E8769F',
       accent: '#E8458B',
+    },
+    card: {
+      stage: '#FFE0EE',
+      stageBorder: '#F7B9D5',
+      border: '#F5C4DA',
+      ledge: '#E89EC0',
     },
   },
   hijaiyyah: {
@@ -54,6 +73,12 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       groundDark: '#5A6CC4',
       accent: '#FFE29A',
     },
+    card: {
+      stage: '#E3DDFF',
+      stageBorder: '#C4B8F7',
+      border: '#C9C0F2',
+      ledge: '#A397E0',
+    },
   },
   memori: {
     id: 'memori',
@@ -66,6 +91,12 @@ export const WORLDS: Record<WorldId, WorldDef> = {
       ground: '#F2B36F',
       groundDark: '#E3A15A',
       accent: '#3DBE7A',
+    },
+    card: {
+      stage: '#FFEAC7',
+      stageBorder: '#F5CE90',
+      border: '#F2D3A0',
+      ledge: '#E0B16B',
     },
   },
 } as const;
