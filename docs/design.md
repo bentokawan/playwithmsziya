@@ -17,7 +17,7 @@
 ## 1. Prinsip desain
 
 1. **Tanpa membaca pun bisa main.** Instruksi disampaikan lewat demo tangan animasi dan gambar, sedangkan setiap aksi punya SFX. Tidak ada voice-over narasi. Teks hanya pelengkap untuk pendamping.
-2. **Satu layar, satu tugas, satu tombol utama.** Pilihan untuk anak maksimal 4 per layar.
+2. **Satu layar, satu tugas, satu tombol utama.** Pilihan untuk anak maksimal 4 per layar
 3. **Besar, bulat, dan bisa ditekan.** Semua yang interaktif tampil seperti balok mainan: ada sisi bawah yang lebih gelap dan terasa "turun" saat ditekan.
 4. **Tenang dulu, meriah sebentar.** Latar diam. Gerak muncul hanya setelah anak bertindak, lalu berhenti.
 5. **Salah itu bagian dari bermain.** Jawaban salah tidak mengurangi apa pun. Respon untuk salah lebih lembut dibanding respon untuk benar.
